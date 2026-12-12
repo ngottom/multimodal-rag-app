@@ -245,7 +245,10 @@ def query_rag(query_text, model_choice, image_file=None):
     if model_choice == 'tinyllama':
         # Load TinyLlama (Lazy load to save memory if not selected)
         llm = get_tinyllama() # Use the helper function
-        answer = llm.invoke(prompt)
+        # Text-only model: it takes a plain string and can't use attached images.
+        # skip_prompt keeps the prompt itself out of the returned answer.
+        answer = llm.invoke(prompt, skip_prompt=True).strip()
+        return answer, [{"content": d.page_content, "metadata": d.metadata} for d in retrieved_docs]
 
     elif model_choice == 'gemini':
         api_key = os.getenv("GEMINI_API_KEY")
