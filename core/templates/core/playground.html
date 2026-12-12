@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>LLM Playground - Multimodal RAG</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        .param-card { background-color: #f8f9fa; border-left: 4px solid #0d6efd; }
+    </style>
+</head>
+<body class="bg-light">
+
+<div class="container mt-5">
+    
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1>🧪 LLM Playground</h1>
+            <p class="text-muted">Test prompts and tune hyperparameters directly.</p>
+        </div>
+        <a href="{% url 'index' %}" class="btn btn-outline-secondary">&larr; Back to RAG</a>
+    </div>
+
+    <div class="row">
+        <div class="col-md-4">
+            <form method="post" class="card p-3 shadow-sm sticky-top" style="top: 20px;">
+                {% csrf_token %}
+                
+                <h5 class="mb-3">⚙️ Configuration</h5>
+
+                <div class="mb-3">
+                    <label class="form-label fw-bold">Model</label>
+                    <select name="model_choice" class="form-select">
+                        <option value="gemini" {% if last_model == 'gemini' %}selected{% endif %}>Gemini 2.5 Flash (Fast)</option>
+                        <option value="gemini-pro" {% if last_model == 'gemini-pro' %}selected{% endif %}>Gemini 2.5 Pro (Smart)</option>
+                    </select>
+                </div>
+
+                <div class="mb-3 param-card p-2">
+                    <label class="form-label fw-bold d-flex justify-content-between">
+                        Temperature
+                        <span id="tempVal">{{ last_temp|default:default_temp }}</span>
+                    </label>
+                    <input type="range" class="form-range" min="0" max="2" step="0.1" 
+                           name="temperature" value="{{ last_temp|default:default_temp }}" 
+                           oninput="document.getElementById('tempVal').innerText = this.value">
+                    <div class="form-text small">Lower = Deterministic, Higher = Creative</div>
+                </div>
+
+                <div class="mb-3 param-card p-2">
+                    <label class="form-label fw-bold">Max Output Tokens</label>
+                    <input type="number" class="form-control" name="max_tokens" 
+                           value="{{ last_tokens|default:default_tokens }}" step="64" min="64" max="8192">
+                </div>
+
+                <hr>
+
+                <div class="mb-3">
+                    <label class="form-label fw-bold">System / User Prompt</label>
+                    <textarea name="prompt" class="form-control" rows="6" 
+                              placeholder="Enter your prompt here...">{{ last_prompt }}</textarea>
+                </div>
+
+                <button type="submit" class="btn btn-primary w-100">Run Prompt</button>
+            </form>
+        </div>
+
+        <div class="col-md-8">
+            {% if response %}
+            <div class="card shadow-sm border-success">
+                <div class="card-header bg-success text-white d-flex justify-content-between">
+                    <span>Model Output</span>
+                    <span class="badge bg-light text-success">{{ last_model }}</span>
+                </div>
+                <div class="card-body">
+                    <div class="bg-white p-3 rounded" style="white-space: pre-wrap;">{{ response }}</div>
+                </div>
+                <div class="card-footer text-muted small">
+                    Params: Temp={{ last_temp }}, Tokens={{ last_tokens }}
+                </div>
+            </div>
+            {% else %}
+            <div class="alert alert-light text-center border p-5">
+                <h4 class="text-muted">Ready to Generate</h4>
+                <p>Configure your parameters on the left and hit Run.</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+</div>
+</body>
+</html>
